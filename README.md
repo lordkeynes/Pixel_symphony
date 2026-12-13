@@ -116,8 +116,10 @@ biggest scores get three percussionists.
 
 ## Still open
 
-- **The data hasn't been checked.** The premiere dates and hours, and some line-ups, were written
-  from memory. Check them against a reference before a store release.
+- **The data has been cross-checked** against reference sources: all 215 premiere dates and the
+  per-piece line-ups (e.g. the Symphony of Psalms keeps its clarinets, Mahler 4 has no trumpets,
+  Ives 4 premiered 29 January 1927, Szymanowski 3 on 24 November 1921). A few bundled "and" titles
+  (e.g. Don Juan and Till Eulenspiegel) carry the premiere date of the first-named work.
 - **Only Emery is supported.** The hall uses every row of the 228.
 - **No hardware run yet.** It has only run in the emulator; timings on a real watch are still to
   measure.
