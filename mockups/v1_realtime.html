@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Symphony</title>
+<meta name="claude:search" content="An interactive mock-up of a pixel-art smartwatch face showing an orchestra playing in a concert hall, drawn on a 200 by 228 Pebble screen. A program board shows the symphony now playing and the queue of famous symphonies coming next, which changes with the season and on holidays. Controls let you scrub the time and date, pick a season or holiday, and watch the conductor and players animate. Like a retro 8-bit concert hall or a pixel watchface preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#3f0a16;--deep:#290610;--band:#55101f;--ink:#fbf1e1;--mute:#e2c7b6;--gold:#f2c14e;--line:#7d2638;--hot:#ffd76a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section{padding:28px max(16px,calc((100% - 1240px)/2))}
+header{background:var(--deep);padding-bottom:22px}
+h1{font:700 clamp(34px,6vw,52px)/1.05 "Pixelify Sans",Inter,sans-serif;margin:0 0 8px;color:var(--ink)}
+h1 b{color:var(--gold);font-weight:700}
+header p{margin:0;max-width:68ch;color:var(--mute)}
+h2{font:700 30px/1.1 "Pixelify Sans",Inter,sans-serif;margin:0 0 6px}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 6px;color:var(--gold)}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:32px;align-items:start;padding:28px max(16px,calc((100% - 1240px)/2));background:var(--band)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.watch{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bezel{background:#151318;border-radius:34px;padding:26px 20px;box-shadow:0 0 0 3px #2b2830,0 18px 40px rgba(0,0,0,.45);width:min(100%,460px)}
+canvas{display:block;width:100%;aspect-ratio:200/228;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;border-radius:4px}
+.cap{margin:0;text-align:center;max-width:460px;color:var(--ink);font-weight:600;min-height:3em}
+.panel{display:grid;gap:18px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+legend{padding:0 6px;color:var(--gold);font-weight:600}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+select,input[type=date]{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--deep);color:var(--ink)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--gold)}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:#2a0610}
+button:hover{background:rgba(242,193,78,.16)}button[aria-pressed=true]:hover{background:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--gold)}
+.tnow{font:700 22px "Pixelify Sans",sans-serif;color:var(--ink)}
+.prog{display:grid;gap:4px}
+.pr{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 14px;padding:9px 12px;border-radius:10px;align-items:baseline}
+.pr.past{opacity:.5}
+.pr.on{background:var(--deep);box-shadow:inset 3px 0 0 var(--gold)}
+.pr .t{font:700 17px "Pixelify Sans",sans-serif;color:var(--gold)}
+.pr .n{font-weight:600}
+.pr .m{font-size:14px;color:var(--mute);text-align:end}
+.pr .bar{grid-column:2/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.pr .bar i{display:block;height:100%;background:var(--gold)}
+.tag{font-size:13px;color:var(--hot);margin-inline-start:8px;font-weight:600}
+.seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.sea{background:var(--deep);border-radius:14px;padding:16px 18px;border-top:6px solid var(--c)}
+.sea p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.sea ul{margin:0;padding-inline-start:18px;font-size:15px}
+.sea li{margin:2px 0}
+.sea.cur{outline:2px solid var(--gold)}
+.hol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.hol div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.hol b{display:block;color:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px}
+.notes p{margin:0;color:var(--mute);font-size:15px}
+.notes strong{color:var(--ink)}
+.small{font-size:13px;color:var(--mute);margin-top:14px}
+section.alt{background:var(--deep)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pixel <b>Symphony</b></h1>
+  <p>A watch face mock-up for the Pixel Town family. An orchestra plays all day in a concert hall, and the board above the stage shows what's playing now and what's next. The program changes with the seasons and on holidays, and every night ends with Haydn's “Farewell”, when the players leave one at a time.</p>
+</header>
+
+<main>
+  <div class="watch">
+    <div class="bezel"><canvas id="scr" width="200" height="228" role="img" aria-label="Watch face preview"></canvas></div>
+    <p class="cap" id="cap" aria-live="polite"></p>
+  </div>
+
+  <form class="panel" id="panel">
+    <fieldset>
+      <legend>Time</legend>
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <span class="tnow" id="tnow">--:--</span>
+        <button type="button" id="live" aria-pressed="true">Live time</button>
+      </div>
+      <label class="wide">Time of day<input type="range" id="t" min="0" max="1439" step="1" value="600"></label>
+      <label>Date<input type="date" id="d"></label>
+      <label>Speed<select id="sp"><option value="1">Real time</option><option value="60">1 min per second</option><option value="600">10 min per second</option></select></label>
+      <div class="row">
+        <button type="button" id="jn">Next symphony</button>
+        <button type="button" id="jf">The Farewell (22:50)</button>
+        <button type="button" id="jo">Overnight</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Program</legend>
+      <label>Season<select id="se"><option value="auto">Auto (by date)</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></select></label>
+      <label>Holiday special<select id="ho"><option value="auto">Auto (by date)</option><option value="none">None</option><option value="newyear">New Year's Day</option><option value="july4">Independence Day</option><option value="halloween">Halloween</option><option value="christmas">Christmas</option></select></label>
+      <label>Clock<select id="tf"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
+      <label class="chk"><input type="checkbox" id="an" checked> Animate players</label>
+    </fieldset>
+    <p class="small" style="margin:0">On the watch, the face redraws once a minute and animates for a few seconds when you flick your wrist. Leave “Animate players” on to see that motion here all the time. The weather and sun times are samples. On the watch they'd come from your phone, the same way Pixel Town gets them.</p>
+  </form>
+</main>
+
+<section>
+  <h2 id="ph">Today's program</h2>
+  <p class="lede" id="pl"></p>
+  <div class="prog" id="prog"></div>
+</section>
+
+<section class="alt">
+  <h2>The seasonal queue</h2>
+  <p class="lede">Each season leads with its own symphonies. Two seasonal pieces play for every one from the rest of the repertoire, and the order rotates daily, so no two days start the same. The hall opens at 9:00 and closes at 23:00. The last piece every night is Haydn's “Farewell”.</p>
+  <div class="seasons" id="seasons"></div>
+  <div class="hol" id="hol"></div>
+  <p class="small">Vivaldi's Four Seasons are violin concertos, not symphonies. They're in as each season's signature piece. The soloist leads from the podium and there's no conductor.</p>
+</section>
+
+<section>
+  <h2>What changes on stage</h2>
+  <div class="notes">
+    <p><strong>The window</strong> behind the stage shows the sky Pixel Town uses for day, dusk and night. Outside, it snows in winter, petals blow in spring, fireflies come out on summer nights and leaves fall in autumn.</p>
+    <p><strong>The orchestra</strong> is sized to fit the piece. Haydn and Mozart get a small classical band. Mahler and Berlioz add a harp and percussion. Beethoven's Ninth brings out the choir, and Saint-Saëns lights up the organ pipes.</p>
+    <p><strong>Movements</strong> change what you see. During the Pastoral's storm, lightning flashes in the window. Mahler's Fourth opens with sleigh bells. In the “Surprise” Andante, the audience jumps.</p>
+    <p><strong>Decorations</strong> follow the season: poinsettias and garland in winter, tulips in spring, palms and white jackets in summer, mums and pumpkins in autumn. Holidays add a tree, bunting with fireworks, or jack-o'-lanterns.</p>
+    <p><strong>Overnight</strong> the hall is dark except for a single ghost light on stage. The board shows when the doors open and what plays first.</p>
+    <p><strong>For the C port</strong>, the whole program is worked out from the date alone, with no phone needed. In Clay settings: Season (Automatic or fixed), Holiday specials, and 12- or 24-hour time. The layout and chrome will match Mission Control once it's uploaded.</p>
+  </div>
+</section>
+
+<script>
+{
+const W=200,H=228;
+const cv=document.getElementById('scr'),ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),buf=img.data;
+const tc=document.createElement('canvas');tc.width=W;tc.height=H;const tx=tc.getContext('2d',{willReadFrequently:true});
+
+/* ---------- pixels ---------- */
+let DIM=0,GHOST=false;
+function put(x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;let r=c[0],g=c[1],b=c[2];
+  if(DIM&&!(GHOST&&((x-100)**2+((y-170)*1.6)**2<760))){r=Math.max(0,r-85*DIM);g=Math.max(0,g-85*DIM);b=Math.max(0,b-85*DIM)}
+  const i=(y*W+x)*4;buf[i]=(r>>6)*85;buf[i+1]=(g>>6)*85;buf[i+2]=(b>>6)*85;buf[i+3]=255}
+function rect(x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)put(x,y,c)}
+function line(x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
+  const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
+  for(let n=0;n<200;n++){put(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+const dk=(c,n=1)=>c.map(v=>Math.max(0,v-85*n));
+function noise(x,y,s=0){const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)}
+const C={k:[0,0,0],w:[255,255,255],r0:[85,0,0],r1:[170,0,0],r2:[255,0,0],wd:[170,85,0],wl:[255,170,85],gold:[255,170,0],gl:[255,255,85],cream:[255,255,170],g1:[85,85,85],g2:[170,170,170],brass:[170,170,85],bd:[85,85,0],gr0:[0,85,0],gr1:[0,170,0],gr2:[85,170,0],pink:[255,170,255],org:[255,85,0],plum:[85,0,85]};
+const SKY={day:[[0,85,255],[85,170,255],[170,170,255]],dusk:[[85,0,85],[255,85,85],[255,170,0]],night:[[0,0,0],[0,0,85],[0,0,170]],storm:[[85,85,85],[85,85,170],[170,170,170]]};
+
+/* ---------- 3x5 font, from Pixel Town's mockups/font.py ---------- */
+const G0={A:'.X.|X.X|XXX|X.X|X.X',B:'XX.|X.X|XX.|X.X|XX.',C:'.XX|X..|X..|X..|.XX',D:'XX.|X.X|X.X|X.X|XX.',E:'XXX|X..|XX.|X..|XXX',F:'XXX|X..|XX.|X..|X..',G:'.XX|X..|X.X|X.X|.XX',H:'X.X|X.X|XXX|X.X|X.X',I:'XXX|.X.|.X.|.X.|XXX',J:'.XX|..X|..X|X.X|.X.',K:'X.X|X.X|XX.|X.X|X.X',L:'X..|X..|X..|X..|XXX',M:'X...X|XX.XX|X.X.X|X...X|X...X',N:'X..X|XX.X|X.XX|X..X|X..X',O:'XXX|X.X|X.X|X.X|XXX',P:'XX.|X.X|XX.|X..|X..',Q:'XXX|X.X|X.X|XXX|..X',R:'XX.|X.X|XX.|X.X|X.X',S:'.XX|X..|.X.|..X|XX.',T:'XXX|.X.|.X.|.X.|.X.',U:'X.X|X.X|X.X|X.X|XXX',V:'X.X|X.X|X.X|X.X|.X.',W:'X...X|X...X|X.X.X|XX.XX|X...X',X:'X.X|X.X|.X.|X.X|X.X',Y:'X.X|X.X|.X.|.X.|.X.',Z:'XXX|..X|.X.|X..|XXX',
+'0':'XXX|X.X|X.X|X.X|XXX','1':'.X.|XX.|.X.|.X.|XXX','2':'XX.|..X|.X.|X..|XXX','3':'XXX|..X|.XX|..X|XXX','4':'X.X|X.X|XXX|..X|..X','5':'XXX|X..|XX.|..X|XX.','6':'.XX|X..|XXX|X.X|XXX','7':'XXX|..X|.X.|.X.|.X.','8':'XXX|X.X|XXX|X.X|XXX','9':'XXX|X.X|XXX|..X|XX.',
+'&':'.X.|X.X|.X.|X.X|.XX','.':'.|.|.|.|X',"'":'X|X|.|.|.','-':'...|...|XXX|...|...',' ':'..|..|..|..|..',':':'.|X|.|X|.','·':'.|.|X|.|.','/':'..X|..X|.X.|X..|X..','!':'X|X|X|.|X'};
+const G={};for(const k in G0)G[k]=G0[k].split('|');
+const tw=s=>{let w=0;for(const ch of s.toUpperCase())w+=(G[ch]||G[' '])[0].length+1;return Math.max(0,w-1)};
+function txt(s,x,y,c){for(const ch of s.toUpperCase()){const g=G[ch]||G[' '];for(let j=0;j<5;j++)for(let i=0;i<g[j].length;i++)if(g[j][i]==='X')put(x+i,y+j,c);x+=g[0].length+1}return x}
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+
+/* ---------- repertoire ---------- */
+// movement: [label, minutes, bpm, flags]  s strings  w winds  b brass  p timpani  c choir  o organ  h harp  z pizzicato
+// l sleigh bells  x storm  u surprise  f farewell  g soprano  v violin soloist
+const P={
+b5:{c:'Beethoven',n:'5',size:'rom',m:[['ALLEGRO',8,108,'swbp'],['ANDANTE',10,88,'swb'],['SCHERZO',5,96,'swbp'],['FINALE',11,84,'swbp']]},
+b6:{c:'Beethoven',n:'6',nick:'Pastoral',size:'rom',m:[['ALLEGRO',12,66,'sw'],['ANDANTE',12,50,'sw'],['SCHERZO',5,108,'swb'],['STORM',4,80,'swbpx'],['FINALE',10,60,'swb']]},
+b7:{c:'Beethoven',n:'7',size:'cla',m:[['VIVACE',13,104,'swbp'],['ALLEGRETTO',8,76,'sw'],['PRESTO',9,132,'swbp'],['FINALE',7,140,'swbp']]},
+b9:{c:'Beethoven',n:'9',nick:'Choral',size:'rom',m:[['ALLEGRO',16,88,'swbp'],['SCHERZO',11,116,'swbp'],['ADAGIO',16,60,'swb'],['ODE TO JOY',24,96,'swbpc']]},
+d9:{c:'Dvořák',n:'9',nick:'From the New World',bn:'NEW WORLD',size:'rom',m:[['ALLEGRO',10,112,'swbp'],['LARGO',12,52,'swb'],['SCHERZO',8,138,'swbp'],['FINALE',11,120,'swbp']]},
+d8:{c:'Dvořák',n:'8',size:'rom',m:[['ALLEGRO',10,100,'swbp'],['ADAGIO',10,60,'swb'],['ALLEGRETTO',6,84,'sw'],['FINALE',9,112,'swbp']]},
+t6:{c:'Tchaikovsky',n:'6',nick:'Pathétique',size:'rom',m:[['ADAGIO',18,68,'swbp'],['WALTZ',8,138,'sw'],['MARCH',9,144,'swbp'],['LAMENTOSO',10,54,'swb']]},
+t1:{c:'Tchaikovsky',n:'1',nick:'Winter Daydreams',bn:'WINTER DREAMS',size:'rom',m:[['ALLEGRO',12,112,'swbp'],['ADAGIO',11,60,'swb'],['SCHERZO',8,138,'sw'],['FINALE',12,104,'swbp']]},
+m4:{c:'Mahler',n:'4',size:'late',m:[['SLEIGH BELLS',16,88,'swbl'],['SCHERZO',9,96,'sw'],['RUHEVOLL',21,56,'swbh'],['FINALE',9,76,'swlg']]},
+m1:{c:'Mahler',n:'1',nick:'Titan',size:'late',m:[['LANGSAM',16,72,'swb'],['SCHERZO',8,120,'swbp'],['FUNERAL',11,58,'swbp'],['FINALE',20,112,'swbp']]},
+s1:{c:'Schumann',n:'1',nick:'Spring',size:'rom',m:[['ALLEGRO',11,116,'swbp'],['LARGHETTO',7,60,'sw'],['SCHERZO',6,112,'swb'],['FINALE',9,120,'swbp']]},
+fm4:{c:'Mendelssohn',n:'4',nick:'Italian',size:'cla',m:[['ALLEGRO',10,138,'swbp'],['ANDANTE',6,80,'sw'],['MINUET',6,100,'swb'],['SALTARELLO',6,160,'swbp']]},
+fm3:{c:'Mendelssohn',n:'3',nick:'Scottish',size:'cla',m:[['ANDANTE',16,72,'swbp'],['VIVACE',4,132,'swb'],['ADAGIO',10,56,'swb'],['FINALE',10,120,'swbp']]},
+br2:{c:'Brahms',n:'2',size:'rom',m:[['ALLEGRO',20,104,'swbp'],['ADAGIO',10,60,'swb'],['ALLEGRETTO',5,96,'sw'],['FINALE',9,120,'swbp']]},
+br4:{c:'Brahms',n:'4',size:'rom',m:[['ALLEGRO',12,96,'swbp'],['ANDANTE',12,70,'swb'],['GIOCOSO',6,132,'swbp'],['PASSACAGLIA',10,88,'swbp']]},
+mz41:{c:'Mozart',n:'41',nick:'Jupiter',size:'cla',m:[['ALLEGRO',11,132,'swbp'],['ANDANTE',8,66,'sw'],['MINUET',5,104,'swb'],['FINALE',6,138,'swbp']]},
+mz40:{c:'Mozart',n:'40',size:'cla',m:[['ALLEGRO',8,120,'sw'],['ANDANTE',8,80,'sw'],['MINUET',4,108,'sw'],['FINALE',7,144,'swb']]},
+h94:{c:'Haydn',n:'94',nick:'Surprise',size:'cla',m:[['VIVACE',8,132,'swbp'],['ANDANTE',6,80,'swbpu'],['MINUET',5,112,'swbp'],['FINALE',4,144,'swbp']]},
+h101:{c:'Haydn',n:'101',nick:'The Clock',bn:'CLOCK',size:'cla',m:[['PRESTO',8,132,'swbp'],['ANDANTE',8,104,'swz'],['MINUET',8,100,'swbp'],['FINALE',5,144,'swbp']]},
+h45:{c:'Haydn',n:'45',nick:'Farewell',size:'cla',m:[['ALLEGRO',5,144,'swb'],['ADAGIO',8,60,'sw'],['MINUET',4,104,'swb'],['FAREWELL',9,116,'swbf']]},
+sb2:{c:'Sibelius',n:'2',size:'rom',m:[['ALLEGRETTO',10,100,'swbp'],['ANDANTE',14,70,'swbp'],['VIVACISSIMO',6,160,'swbp'],['FINALE',14,88,'swbp']]},
+sb5:{c:'Sibelius',n:'5',size:'rom',m:[['TEMPO MOLTO',13,72,'swbp'],['ANDANTE',9,80,'swz'],['SWAN HYMN',9,104,'swbp']]},
+fant:{c:'Berlioz',title:'Berlioz · Symphonie fantastique',b:'BERLIOZ FANTASTIQUE',q:'BERLIOZ',size:'late',m:[['REVERIES',14,72,'swb'],['UN BAL',6,132,'swh'],['IN THE FIELDS',16,56,'sw'],['SCAFFOLD',5,112,'swbp'],['WITCHES',10,126,'swbpl']]},
+sch8:{c:'Schubert',n:'8',nick:'Unfinished',size:'rom',m:[['ALLEGRO',13,84,'swb'],['ANDANTE',11,72,'swb']]},
+sch9:{c:'Schubert',n:'9',nick:'The Great',bn:'GREAT',size:'rom',m:[['ANDANTE',14,96,'swbp'],['ANDANTE',14,80,'swb'],['SCHERZO',11,132,'swb'],['FINALE',12,144,'swbp']]},
+bk4:{c:'Bruckner',n:'4',nick:'Romantic',size:'rom',m:[['BEWEGT',19,76,'swbp'],['ANDANTE',15,66,'swb'],['HUNT',11,120,'swbp'],['FINALE',21,80,'swbp']]},
+ss3:{c:'Saint-Saëns',n:'3',nick:'Organ',size:'late',m:[['ALLEGRO',10,120,'swbp'],['POCO ADAGIO',11,58,'swo'],['SCHERZO',7,132,'swbp'],['MAESTOSO',8,84,'swbpo']]},
+r2:{c:'Rachmaninoff',n:'2',size:'late',m:[['LARGO',18,72,'swbp'],['ALLEGRO',10,138,'swbp'],['ADAGIO',14,56,'sw'],['FINALE',13,138,'swbp']]},
+sh5:{c:'Shostakovich',n:'5',size:'late',m:[['MODERATO',16,76,'swbp'],['ALLEGRETTO',5,132,'swbp'],['LARGO',14,54,'swh'],['FINALE',11,120,'swbp']]},
+vwi:{c:'Vivaldi',title:'Vivaldi · The Four Seasons: Winter',b:'VIVALDI WINTER',size:'bar',m:[['ALLEGRO',3,120,'sv'],['LARGO',2,60,'svz'],['ALLEGRO',3,108,'sv']]},
+vsp:{c:'Vivaldi',title:'Vivaldi · The Four Seasons: Spring',b:'VIVALDI SPRING',size:'bar',m:[['ALLEGRO',3,104,'sv'],['LARGO',3,56,'sv'],['ALLEGRO',4,92,'sv']]},
+vsu:{c:'Vivaldi',title:'Vivaldi · The Four Seasons: Summer',b:'VIVALDI SUMMER',size:'bar',m:[['ALLEGRO',5,80,'sv'],['ADAGIO',2,52,'sv'],['STORM',3,160,'svx']]},
+vau:{c:'Vivaldi',title:'Vivaldi · The Four Seasons: Autumn',b:'VIVALDI AUTUMN',size:'bar',m:[['ALLEGRO',5,104,'sv'],['ADAGIO',3,50,'sv'],['THE HUNT',3,104,'sv']]}
+};
+for(const id in P){const p=P[id];p.id=id;p.dur=p.m.reduce((a,m)=>a+m[1],0);p.all=p.m.map(m=>m[3]).join('')}
+const full=p=>p.title||`${p.c} · Symphony No. ${p.n}${p.nick?` “${p.nick}”`:''}`;
+const board=(p,nick)=>p.b?(nick?p.b:(p.q||p.b)):strip(p.c).toUpperCase()+' '+p.n+(nick&&(p.bn||p.nick)?' '+(p.bn||strip(p.nick).toUpperCase()):'');
+
+const SEASONS={
+winter:{name:'Winter',col:'#aac8ff',why:'Russian and Nordic winters, Mahler’s sleigh bells and Vivaldi’s Winter.',list:['t1','m4','sb2','fm3','sch9','r2','vwi']},
+spring:{name:'Spring',col:'#ffaaff',why:'Schumann’s “Spring”, the Pastoral with its thunderstorm, and Italian sunshine.',list:['s1','b6','fm4','d8','mz41','h94','vsp']},
+summer:{name:'Summer',col:'#55ff55',why:'Big, bright symphonies, Haydn’s “Clock”, the Organ Symphony and Vivaldi’s summer storm.',list:['d9','b7','br2','m1','h101','ss3','vsu']},
+autumn:{name:'Autumn',col:'#ffaa00',why:'Brahms’s autumnal Fourth, the Pathétique, Bruckner’s hunting horns, the Unfinished.',list:['br4','t6','b5','bk4','sch8','sb5','sh5','mz40','vau']}
+};
+const HOL={newyear:{name:'New Year’s Day',lead:'b9',what:'Beethoven 9 opens the day. The choir sings the Ode to Joy and confetti falls.'},
+july4:{name:'Independence Day',lead:'d9',what:'Dvořák’s “New World” leads. Bunting hangs on the stage, and fireworks go off in the window after dark.'},
+halloween:{name:'Halloween',lead:'fant',what:'The Symphonie fantastique leads, with its witches’ sabbath. Jack-o’-lanterns line the stage, and bats fly past at night.'},
+christmas:{name:'Christmas',lead:'m4',what:'Mahler 4 and its sleigh bells lead, and a lit tree stands on stage.'}};
+const POOL=Object.keys(P).filter(k=>k!=='h45'&&!k.startsWith('v'));
+
+/* ---------- calendar ---------- */
+const state={live:true,date:null,minute:0,speed:1,season:'auto',holiday:'auto',fmt:'24',animate:true};
+try{const s=JSON.parse(localStorage.getItem('pxsym')||'{}');for(const k of ['season','holiday','fmt','animate'])if(k in s)state[k]=s[k]}catch(e){}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)state.animate=false;
+const save=()=>{try{localStorage.setItem('pxsym',JSON.stringify({season:state.season,holiday:state.holiday,fmt:state.fmt,animate:state.animate}))}catch(e){}};
+const mid=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const doy=d=>Math.round((mid(d)-new Date(d.getFullYear(),0,1))/864e5);
+function autoSeason(d){const m=d.getMonth();return m===11||m<=1?'winter':m<=4?'spring':m<=7?'summer':'autumn'}
+function autoHoliday(d){const m=d.getMonth(),n=d.getDate();if(m===0&&n===1)return'newyear';if(m===6&&n===4)return'july4';if(m===9&&n===31)return'halloween';if(m===11&&(n===24||n===25))return'christmas';return null}
+const seasonOf=d=>state.season==='auto'?autoSeason(d):state.season;
+const holidayOf=d=>state.holiday==='auto'?autoHoliday(d):state.holiday==='none'?null:state.holiday;
+function nthSun(y,m,n){const f=new Date(y,m,1).getDay();return 1+(7-f)%7+7*(n-1)}
+function dst(d){const y=d.getFullYear(),m=d.getMonth(),n=d.getDate();if(m>2&&m<10)return true;if(m===2)return n>=nthSun(y,2,2);if(m===10)return n<nthSun(y,10,1);return false}
+function sun(d){const decl=23.44*Math.sin(2*Math.PI*(284+doy(d))/365)*Math.PI/180,lat=40*Math.PI/180;
+  const w=Math.acos(Math.max(-1,Math.min(1,-Math.tan(lat)*Math.tan(decl))))*180/Math.PI,half=w/15*60,noon=740+(dst(d)?60:0);return[noon-half,noon+half]}
+const fmt=(m,f=state.fmt)=>{m=Math.floor(m)%1440;let h=Math.floor(m/60);const mm=String(m%60).padStart(2,'0');if(f==='12')h=h%12||12;return h+':'+mm};
+
+/* ---------- the day's program ---------- */
+const OPEN=540,LAST=1352,CLOSE=1380;
+const cache=new Map();
+function day(d){const s=seasonOf(d),h=holidayOf(d),key=d.toDateString()+s+h;if(cache.has(key))return cache.get(key);
+  const r=doy(d);let sea=SEASONS[s].list.slice();sea=sea.slice(r%sea.length).concat(sea.slice(0,r%sea.length));
+  let oth=POOL.filter(k=>!sea.includes(k));oth=oth.slice((r*3)%oth.length).concat(oth.slice(0,(r*3)%oth.length));
+  const order=[];if(h){order.push(HOL[h].lead);sea=sea.filter(k=>k!==HOL[h].lead);oth=oth.filter(k=>k!==HOL[h].lead)}
+  while(sea.length||oth.length){if(sea.length)order.push(sea.shift());if(sea.length)order.push(sea.shift());if(oth.length)order.push(oth.shift())}
+  const segs=[{type:'closed',start:0,end:OPEN}];let t=OPEN;
+  for(const id of order){const p=P[id];if(t+2+p.dur>LAST)break;segs.push({type:'tuning',start:t,end:t+2,p});segs.push({type:'piece',start:t+2,end:t+2+p.dur,p,seasonal:SEASONS[s].list.includes(id),lead:h&&HOL[h].lead===id});t+=2+p.dur}
+  if(t<LAST)segs.push({type:'interval',start:t,end:LAST});
+  segs.push({type:'tuning',start:LAST,end:LAST+2,p:P.h45});segs.push({type:'piece',start:LAST+2,end:CLOSE,p:P.h45,closer:true});segs.push({type:'closed',start:CLOSE,end:1440});
+  const out={segs,season:s,holiday:h};cache.set(key,out);if(cache.size>40)cache.delete(cache.keys().next().value);return out}
+function segAt(segs,m){for(let i=0;i<segs.length;i++)if(m>=segs[i].start&&m<segs[i].end)return i;return segs.length-1}
+function mvAt(p,el){let a=0;for(let k=0;k<p.m.length;k++){const d=p.m[k][1];if(el<a+d||k===p.m.length-1)return{k,mv:p.m[k],f:Math.min(1,(el-a)/d),a};a+=d}}
+function upcoming(dd,i,d){const q=[];for(let j=i+1;j<dd.segs.length;j++)if(dd.segs[j].type==='piece')q.push(dd.segs[j].p);
+  if(q.length<4){const n=day(addDays(d,1));for(const s of n.segs)if(s.type==='piece')q.push(s.p)}return q}
+
+/* ---------- seats ---------- */
+const SEATS=[];const add=(xs,y,k,s)=>xs.forEach(x=>SEATS.push({x,y,k,s}));
+add([66,74],121,'tpt','b');add([118,126,134],121,'tbn','b');add([142],121,'tuba','b');add([96],121,'timp','p');add([158],121,'perc','x');
+add([40,48,56,64],137,'hrn','b');add([76,84],137,'fl','w');add([92,100],137,'ob','w');add([108,116],137,'cl','w');add([124,132],137,'bsn','w');add([146],137,'harp','h');
+add([22,31,40,49,58,67],150,'vn','s');add([128,137,146,155,164],150,'va','s');add([174,182],147,'cb','s');
+add([16,25,34,43,52,61],163,'vn','s');add([130,139,148,157,166],163,'vc','s');
+SEATS.forEach((s,i)=>{s.i=i;s.skin=[[255,170,85],[170,85,0],[255,170,170],[170,85,85]][Math.floor(noise(i,1)*4)];
+  s.hair=[[0,0,0],[85,0,0],[170,85,0],[255,255,170],[170,170,170],[85,85,85]][Math.floor(noise(i,2)*6)];s.long=noise(i,3)>0.55;s.leave=noise(i,4)});
+SEATS.filter(s=>s.k==='vn'&&s.y===163&&(s.x===52||s.x===61)).forEach(s=>s.keep=true);
+const ROSTER={bar:['vn','va','vc','cb'],cla:['vn','va','vc','cb','fl','ob','cl','bsn','hrn','tpt','timp']};ROSTER.rom=[...ROSTER.cla,'tbn','tuba'];ROSTER.late=[...ROSTER.rom,'perc'];
+const present=(s,p)=>ROSTER[p.size].includes(s.k)||(s.k==='harp'&&p.all.includes('h'))||(s.k==='perc'&&p.all.includes('l'));
+const active=(s,f,p)=>s.s==='x'?(f.includes('l')||(f.includes('p')&&p.size==='late')):f.includes(s.s);
+
+/* ---------- window ---------- */
+const archTop=x=>32-30*Math.sqrt(Math.max(0,1-((x-99.5)/73)**2));
+const inWin=(x,y)=>x>=27&&x<=172&&y<=85&&y>=Math.round(archTop(x))+1;
+const wput=(x,y,c)=>{if(inWin(Math.round(x),Math.round(y)))put(x,y,c)};
+function disc(cx,cy,r,c,clip){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*0.8)(clip?wput:put)(cx+x,cy+y,typeof c==='function'?c(x,y):c)}
+
+function drawWindow(S){
+  const storm=S.storm,flash=storm&&noise(Math.floor(S.t*3),9)>0.8;
+  const sky=storm?SKY.storm:SKY[S.phase];
+  for(let x=27;x<=172;x++){const top=Math.round(archTop(x))+1;for(let y=top;y<=85;y++){let c=sky[y<30?0:y<56?1:2];if(flash&&((x+y)&1))c=C.w;put(x,y,c)}}
+  if(S.phase==='night'&&!storm)for(let i=0;i<40;i++){const x=27+Math.floor(noise(i,1)*145),y=3+Math.floor(noise(i,2)*52);if(noise(i,3,Math.floor(S.t*2))>0.2)wput(x,y,i%3?C.w:[170,170,255])}
+  if(!storm){
+    if(S.m>S.sr-30&&S.m<S.ss+30){const f=Math.max(0,Math.min(1,(S.m-S.sr)/(S.ss-S.sr))),sx=30+f*140,sy=72-Math.sin(f*Math.PI)*56;
+      disc(sx,sy,5,(x,y)=>x*x+y*y<9?(S.phase==='dusk'?C.gl:C.cream):(S.phase==='dusk'?C.gold:C.gl),true)}
+    else{const len=(S.sr-S.ss+1440)%1440,f=((S.m-S.ss+1440)%1440)/len,mx=30+f*140,my=72-Math.sin(f*Math.PI)*56;
+      for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(x*x+y*y<=18&&(x-2)**2+(y+1)**2>12)wput(mx+x,my+y,C.cream)}
+    if(S.phase!=='night')for(let k=0;k<2;k++){const cx=20+((S.m*0.4+k*85)%190),cy=40+k*12,col=S.phase==='dusk'?[255,170,170]:C.w;[[-5,1,3],[0,0,4],[5,1,3]].forEach(([dx,dy,r])=>disc(cx+dx,cy+dy,r,col,true))}
+  }else{for(let i=0;i<30;i++){const x=27+noise(i,5)*145,y=(noise(i,6)*84+S.t*60)%84;wput(x,y,[170,170,255]);wput(x-1,y+1,[170,170,255])}}
+  // ground and trees outside
+  const s=S.season,night=S.phase==='night'?1:0;
+  const ground={winter:C.w,spring:C.gr2,summer:C.gr1,autumn:[170,85,0]}[s];
+  for(let x=27;x<=172;x++)for(let y=80;y<=85;y++)put(x,y,dk(s==='winter'&&((x+y)&1)?[170,170,255]:ground,night));
+  [36,56,78,100,122,144,163].forEach((tx,i)=>{
+    if(s==='winter'){line(tx,79,tx,68,dk(C.g1,night));line(tx,73,tx-4,69,dk(C.g1,night));line(tx,72,tx+4,68,dk(C.g1,night));put(tx,67,C.w);put(tx-4,68,C.w);put(tx+4,67,C.w);return}
+    const pal={spring:[C.pink,C.gr2],summer:[C.gr1,C.gr0],autumn:[[255,85,0],[255,170,0]]}[s];
+    line(tx,79,tx,76,dk(C.r0,0));disc(tx,72,5,(x,y)=>dk(noise(tx+x,y,i)>0.45?pal[0]:pal[1],night),true)});
+  // weather particles
+  const T=S.t;
+  if(s==='winter')for(let i=0;i<28;i++)wput(27+noise(i,7)*145+Math.sin(T*0.8+i)*2,2+(noise(i,8)*82+T*(5+noise(i,9)*5))%82,C.w);
+  if(s==='spring'&&!storm)for(let i=0;i<12;i++)wput(27+(noise(i,7)*145+T*6)%145,10+(noise(i,8)*70+T*4)%70,C.pink);
+  if(s==='autumn')for(let i=0;i<10;i++){const x=27+noise(i,7)*145+Math.sin(T+i)*4,y=4+(noise(i,8)*76+T*7)%76,c=[[255,85,0],[255,170,0],[170,0,0]][i%3];wput(x,y,c);wput(x+1,y,c)}
+  if(s==='summer'&&S.phase==='night')for(let i=0;i<10;i++)if(noise(i,3,Math.floor(T*2))>0.4)wput(30+noise(i,7)*140,58+noise(i,8)*20,C.gl);
+  if(S.hol==='july4'&&S.phase!=='day')for(let k=0;k<3;k++){const ph=T*0.45+k*0.37,cyc=ph%1,n=Math.floor(ph),cx=45+noise(k,n)*110,cy=14+noise(k+3,n)*26,r=cyc*13,c=[[255,0,0],C.w,[85,170,255]][(k+n)%3];
+    if(cyc<0.85)for(let a=0;a<12;a++){const an=a*Math.PI/6;wput(cx+Math.cos(an)*r,cy+Math.sin(an)*r,c)}}
+  if(S.hol==='halloween'&&S.phase!=='day')for(let k=0;k<2;k++){const bx=27+((T*12+k*70)%145),by=20+k*14+Math.sin(T*3+k)*3,up=Math.floor(T*6+k)%2;
+    [[-2,up?-1:1],[-1,0],[0,0],[1,0],[2,up?-1:1]].forEach(([dx,dy])=>wput(bx+dx,by+dy,C.k))}
+  // frame, mullions, sill
+  for(let x=26;x<=173;x++){const a=Math.round(archTop(x)),b=Math.round(archTop(Math.min(173,x+1)));for(let y=Math.min(a,b)-1;y<=Math.max(a,b);y++)put(x,y,C.wd);put(x,a-1,C.gold)}
+  line(26,32,26,86,C.gold);line(173,32,173,86,C.wd);
+  [63,100,136].forEach(x=>line(x,Math.round(archTop(x)),x,85,C.wd));line(27,56,172,56,C.wd);
+  rect(22,86,177,86,C.wl);rect(22,87,177,87,C.wd);
+}
+function drawOrgan(S){const on=S.flags.includes('o')&&S.playing;
+  const hl=on?C.w:C.cream,bd=on?C.gl:C.brass,sh=on?C.brass:C.bd;
+  for(let i=0;i<5;i++){const h=40+i*9,top=86-h;for(const x of [2+i*4,195-i*4]){
+    line(x,top,x,85,hl);line(x+1,top,x+1,85,bd);line(x+2,top,x+2,85,sh);put(x+1,top-1,bd);put(x+1,78,C.k);put(x+1,79,C.k);
+    if(on)for(let y=top-6;y<top-1;y++)if(noise(x,y,Math.floor(S.t*6))>0.6)put(x+1,y,C.gl)}}}
+
+/* ---------- board ---------- */
+const ROM=['I','II','III','IV','V'];
+function drawBoard(S){
+  rect(1,88,198,106,C.wd);rect(2,89,197,105,C.k);line(1,88,198,88,C.gold);
+  const A=C.gold,D=C.wd,HOT=C.gl,seg=S.seg;
+  const queue=(x,list)=>{for(let i=0;i<list.length;i++){const s=(i?' · ':'')+board(list[i],false);if(x+tw(s)>196)break;if(i)x=txt(' · ',x,97,D)+1;x=txt(board(list[i],false),x,97,i?A:HOT)+1}};
+  if(seg.type==='piece'){
+    const r=ROM[S.mv.k]+' '+S.mv.mv[0],rx=196-tw(r);txt(r,rx,90,HOT);
+    let x=txt('NOW',4,90,D)+4,t=board(S.p,true);if(tw(t)>rx-x-4)t=board(S.p,false);while(tw(t)>rx-x-4)t=t.slice(0,-1);txt(t,x,90,A);
+    queue(txt('NEXT',4,97,D)+4,S.queue);
+    const f=(S.m-seg.start)/S.p.dur;for(let x=4;x<=195;x++){const on=(x-4)/191<=f;put(x,103,on?A:((x&1)?D:C.k))}
+    let a=0;for(let k=0;k<S.p.m.length-1;k++){a+=S.p.m[k][1];const x=4+Math.round(a/S.p.dur*191);put(x,102,HOT);put(x,104,HOT)}
+  }else if(seg.type==='tuning'){
+    txt('TUNING',4,90,A);const r='A 440';txt(r,196-tw(r),90,(Math.floor(S.t*2)&1)?HOT:D);
+    queue(txt('NEXT',4,97,D)+4,S.queue);
+  }else if(seg.type==='interval'){
+    txt('INTERVAL',4,90,A);const r='BACK '+fmt(seg.end);txt(r,196-tw(r),90,HOT);
+    queue(txt('NEXT',4,97,D)+4,S.queue);
+    const f=(S.m-seg.start)/(seg.end-seg.start);for(let x=4;x<=195;x++)put(x,103,(x-4)/191<=f?D:((x&1)?C.r0:C.k));
+  }else{
+    txt('HALL CLOSED',4,90,D);const r='DOORS '+fmt(OPEN);txt(r,196-tw(r),90,A);
+    queue(txt('FIRST UP',4,97,D)+4,S.queue);
+  }
+}
+
+/* ---------- stage ---------- */
+function drawStage(S){
+  const hal=S.hol==='halloween';
+  for(let y=107;y<=127;y++)for(let x=0;x<200;x++){let c=x%10===0?C.r0:C.wd;if(y===113)c=C.wl;if(hal&&((x+y)&1))c=C.plum;put(x,y,c)}
+  rect(0,128,199,130,C.wl);rect(0,131,199,133,C.r0);rect(0,134,199,143,C.wd);rect(0,144,199,146,C.wl);rect(0,147,199,148,C.r0);
+  for(let y=149;y<=181;y++)for(let x=0;x<200;x++)put(x,y,(y===157||y===166||y===175)&&x%3?C.r0:C.wd);
+  rect(0,182,199,182,C.wd);rect(0,183,199,184,C.r0);
+  for(let x=0;x<200;x++){for(let y=107;y<=111;y++)put(x,y,x%6===0?C.r0:x%6===3?C.r2:C.r1);put(x,112,x&1?C.gold:C.wd)}
+  if(S.season==='winter'||S.hol==='christmas')for(let x=0;x<200;x++){put(x,112,C.gr0);if(x%2)put(x,113,C.gr0);if(x%5===2)put(x,113,S.hol==='christmas'?[[255,0,0],C.gl,[85,170,255],C.w][(Math.floor(x/5)+Math.floor(S.t*2))%4]:C.r2)}
+  if(S.hol==='july4')for(let x=0;x<200;x++){const k=Math.floor(x/14),d=Math.round(3*Math.sin(Math.PI*(x%14)/14)),c=[[255,0,0],C.w,[0,85,255]][k%3];for(let y=112;y<=112+d;y++)put(x,y,c)}
+  if(S.month===11||S.hol==='christmas'){for(let y=0;y<26;y++){const w=Math.floor(y/2.6);for(let x=-w;x<=w;x++)put(20+x,116+y,((x+y)&3)?C.gr0:C.gr1)}
+    for(let i=0;i<9;i++){const y=120+Math.floor(noise(i,1)*20),w=Math.floor((y-116)/2.6);put(20+Math.round((noise(i,2)*2-1)*w),y,[[255,0,0],C.gl,[85,170,255],C.w][(i+Math.floor(S.t*2))%4])}
+    put(20,115,C.gl);put(19,116,C.gl);put(21,116,C.gl);rect(19,142,21,143,C.r0)}
+}
+function planters(S){const s=S.hol==='halloween'?'hal':S.season;
+  [[14,40],[50,82],[120,152],[160,186]].forEach(([a,b])=>{rect(a,181,b,184,C.r0);line(a,181,b,181,C.wd);
+    for(let x=a+1;x<b;x++){const i=x-a;
+      if(s==='winter'){if(i%4<3){put(x,179,i%4===1?C.r2:C.r1);put(x,180,C.gr0)}}
+      else if(s==='spring'){if(i%3===1){put(x,178,[[255,85,170],C.gl,C.r2][(x>>2)%3]);put(x,179,C.gr1);put(x,180,C.gr1)}}
+      else if(s==='summer'){put(x,180,C.gr1);if(i%2)put(x,179,C.gr0);if(i%5===2)put(x,178,i%10===2?C.w:C.gl)}
+      else if(s==='autumn'){put(x,180,C.gr0);if(i%2)put(x,179,i%4===1?C.gold:C.org);if(i%11===5)rect(x-1,178,x+2,180,C.org)}
+      else{if(i%9===3){rect(x,177,x+4,180,C.org);put(x+2,176,C.gr0);const f=noise(x,1,Math.floor(S.t*4))>0.3?C.gl:C.gold;put(x+1,178,f);put(x+3,178,f);line(x+1,179,x+3,179,f)}}}})}
+function curtains(S){for(const [a,b] of [[0,11],[188,199]])for(let x=a;x<=b;x++)for(let y=113;y<=184;y++){const k=(x-a)%4;put(x,y,[C.r0,C.r1,C.r2,C.r1][k])}
+  rect(0,150,11,151,C.gold);rect(188,150,199,151,C.gold);
+  if(S.season==='summer'&&!S.hol)for(const px of [6,193]){rect(px-3,176,px+3,182,C.wd);line(px,175,px,160,C.wd);
+    [[-5,2],[5,2],[-4,-1],[4,-1],[0,-3]].forEach(([dx,dy])=>line(px,160,px+dx,160+dy+3,C.gr1));put(px,159,C.gr0)}}
+
+/* ---------- people ---------- */
+function body(x,y,o){const J=o.jacket,sh=J===C.w?C.k:C.w;
+  put(x+1,y+8,C.k);put(x+3,y+8,C.k);rect(x,y+3,x+4,y+7,J);put(x+2,y+3,sh);
+  rect(x+1,y,x+3,y+2,o.skin);line(x+1,y,x+3,y,o.hair);if(o.long){line(x,y,x,y+3,o.hair);line(x+4,y,x+4,y+3,o.hair)}}
+function player(st,o){let {x,y}=st;const s=o.s,pl=o.play,sk=o.skin;
+  if(st.k==='cb'){rect(x,y+5,x+3,y+11,C.wd);put(x+1,y+6,C.wl);line(x+2,y-3,x+2,y+4,C.r0);body(x+1,y-1,o);rect(x,y+5,x+3,y+11,C.wd);line(x+2,y+5,x+2,y+11,C.r0);
+    if(pl&&!o.pizz){const d=Math.round(s*2);line(x-2+d,y+8,x+4+d,y+8,C.g2)}else line(x+5,y+4,x+5,y+9,C.g2);return}
+  if(st.k==='timp'){body(x,y,o);rect(x-5,y+5,x-1,y+8,C.wd);line(x-5,y+5,x-1,y+5,C.cream);rect(x+5,y+5,x+9,y+8,C.wd);line(x+5,y+5,x+9,y+5,C.cream);
+    const a=pl?(s>0?3:5):6,b=pl?(s>0?5:3):6;put(x-1,y+a,sk);put(x-2,y+a,C.cream);put(x+5,y+b,sk);put(x+6,y+b,C.cream);return}
+  if(st.k==='harp'){line(x+8,y-6,x+8,y+8,C.gold);line(x+8,y-6,x+3,y-3,C.gold);line(x+3,y-3,x+6,y+8,C.wd);
+    for(let i=4;i<=7;i++)for(let yy=y-3+Math.round((8-i)*0.6);yy<y+8;yy++)if(((yy+i+(pl&&s>0?1:0))&1))put(i+x,yy,C.cream);body(x-1,y,o);return}
+  body(x,y,o);
+  switch(st.k){
+  case'vn':case'va':{put(x+3,y+3,C.wd);put(x+4,y+3,C.wd);put(x+4,y+4,C.wl);put(x+5,y+4,C.r0);if(st.k==='va')put(x+6,y+5,C.r0);
+    if(pl&&!o.pizz){const d=Math.round(s*1.5);line(x+2+d,y+7-d,x+6+d,y+3-d,C.g2)}else{line(x,y+5,x,y+8,C.g2);if(pl)put(x+5,y+(s>0?3:5),sk)}break}
+  case'vc':{rect(x+1,y+5,x+3,y+9,C.wd);put(x+1,y+6,C.wl);line(x+2,y+1,x+2,y+4,C.r0);put(x+2,y+10,C.g1);
+    if(pl&&!o.pizz){const d=Math.round(s*2);line(x-1+d,y+7,x+4+d,y+7,C.g2)}else{line(x+5,y+4,x+5,y+8,C.g2);if(pl)put(x+3,y+(s>0?4:6),sk)}break}
+  case'fl':pl?line(x-3,y+3,x+2,y+3,C.g2):line(x,y+6,x+4,y+6,C.g2);break;
+  case'ob':case'cl':if(pl){line(x+2,y+3,x+2,y+7,C.g2);put(x+1,y+7,C.g1);put(x+3,y+7,C.g1)}else line(x,y+7,x+4,y+5,C.g2);break;
+  case'bsn':if(pl){line(x+4,y-3,x+1,y+7,C.wd);put(x+3,y+2,C.g2)}else line(x+5,y-1,x+5,y+8,C.wd);break;
+  case'hrn':{const by=pl?y+3:y+5,c=pl?C.gl:C.gold;rect(x+3,by,x+5,by+2,c);put(x+4,by+1,o.jacket);break}
+  case'tpt':if(pl){rect(x+1,y+2,x+3,y+3,C.gl);if(s>0.4)put(x+2,y+3,C.w)}else line(x,y+6,x+4,y+6,C.gold);break;
+  case'tbn':if(pl){rect(x+4,y+1,x+5,y+2,C.gl);line(x+2,y+3,x+2,y+5+Math.round((s+1)*1.5),C.gold)}else line(x,y+7,x+5,y+3,C.gold);break;
+  case'tuba':rect(x,y-3,x+4,y-1,pl?C.gl:C.gold);rect(x+1,y+3,x+3,y+6,C.gold);if(pl)put(x+2,y-2,C.w);break;
+  case'perc':if(o.bells){put(x+5,y+3+(s>0?0:1),C.gl);put(x+6,y+4+(s>0?1:0),C.gl);put(x+5,y+5,C.gold)}else{line(x+5,y+5,x+7,y+5,C.g2);line(x+5,y+5,x+6,y+3,C.g2);line(x+7,y+5,x+6,y+3,C.g2)}break}}
+function chair(x,y){rect(x,y+3,x+4,y+4,C.g1);rect(x,y+6,x+4,y+6,C.g2);put(x,y+7,C.g1);put(x,y+8,C.g1);put(x+4,y+7,C.g1);put(x+4,y+8,C.g1)}
+function standing(x,y,skin,hair,gown,inst,S,sing){rect(x+1,y,x+3,y+2,skin);line(x+1,y,x+3,y,hair);line(x,y,x,y+4,hair);line(x+4,y,x+4,y+4,hair);
+  for(let r=3;r<=13;r++){const w=r<7?2:r<10?3:4;line(x+2-w,y+r,x+2+w,y+r,gown)}
+  if(sing&&Math.sin(S.beats*Math.PI)>0)put(x+2,y+2,C.k);
+  if(inst){put(x+3,y+3,C.wd);put(x+4,y+3,C.wd);put(x+5,y+4,C.r0);const d=Math.round(Math.sin(S.beats*Math.PI)*2);line(x+2+d,y+7-d,x+7+d,y+2-d,C.g2)}}
+function conductor(S,beat){const hair=[170,170,170];rect(99,159,103,163,hair);line(99,159,103,159,C.w);put(98,161,[255,170,85]);put(104,161,[255,170,85]);
+  rect(100,164,102,164,C.w);rect(97,165,105,174,C.k);rect(97,175,99,177,C.k);rect(103,175,105,177,C.k);put(100,175,C.k);put(102,175,C.k);
+  rect(93,178,109,181,C.r0);line(93,178,109,178,C.wd);
+  if(!beat){line(97,166,96,172,C.k);put(96,173,[255,170,85]);line(105,166,106,172,C.k);put(106,173,[255,170,85]);line(106,173,108,176,C.w);return}
+  const lab=S.mv.mv[0],n=/WALTZ|MINUET|SCHERZO|SLEIGH/.test(lab)?3:4,pts=n===3?[[3,7],[8,3],[4,-6]]:[[3,7],[-3,3],[8,3],[4,-6]];
+  const amp=S.mv.mv[2]<70?0.6:1,b=S.beats,i=Math.floor(b)%n,f=b-Math.floor(b),e=f<0.5?2*f*f:1-2*(1-f)**2;
+  const p0=pts[i],p1=pts[(i+1)%n],hx=(p0[0]+(p1[0]-p0[0])*e)*amp,hy=(p0[1]+(p1[1]-p0[1])*e)*amp;
+  const rx=105+hx,ry=166+hy;line(105,166,rx,ry,C.k);line(105,167,rx,ry+1,C.k);put(rx,ry,[255,170,85]);
+  let dx=rx-105,dy=ry-166-5;const l=Math.hypot(dx,dy)||1;line(rx,ry,rx+dx/l*6,ry+dy/l*6,C.w);
+  if(amp===1){const lx=97-hx*0.8,ly=166+hy*0.8;line(97,166,lx,ly,C.k);line(97,167,lx,ly+1,C.k);put(lx,ly,[255,170,85])}
+  else{line(97,166,96,172,C.k);put(96,173,[255,170,85])}}
+
+function drawOrchestra(S){
+  const seg=S.seg,p=S.p,f=S.flags,summer=S.season==='summer'&&!S.hol,J=summer?C.w:C.k;
+  if(seg.type==='interval'){SEATS.forEach(st=>{if(st.k!=='harp'&&st.k!=='perc'&&st.k!=='timp')chair(st.x,st.y)});rect(93,178,109,181,C.r0);line(93,178,109,178,C.wd);return}
+  const playing=seg.type==='piece';
+  if(p.all.includes('c'))for(let x=16;x<=182;x+=6){const i=x/6|0,sing=playing&&f.includes('c');
+    rect(x+1,113,x+3,115,[[255,170,85],[170,85,0],[255,170,170]][i%3]);line(x+1,113,x+3,113,[[0,0,0],[85,0,0],[170,170,170]][i%3]);rect(x,116,x+4,120,C.k);
+    if(sing){rect(x+1,117,x+3,118,C.w);if(Math.sin(S.beats*Math.PI+i)>0)put(x+2,115,C.k)}}
+  const roster=SEATS.filter(st=>present(st,p));const leavers=roster.filter(st=>!st.keep).sort((a,b)=>a.leave-b.leave);
+  const nGone=f.includes('f')&&playing?Math.floor(Math.min(1,Math.max(0,(S.mv.f-0.3)/0.65))*leavers.length):0;const goneSet=new Set(leavers.slice(0,nGone));
+  roster.forEach(st=>{if(goneSet.has(st)){if(st.k!=='timp'&&st.k!=='harp')chair(st.x,st.y);return}
+    const pl=playing&&active(st,f,p),s=Math.sin(S.beats*Math.PI+(st.k==='vn'||st.k==='va'||st.k==='vc'?0:st.i*0.9));
+    const bob=pl&&Math.sin(S.beats*Math.PI*0.5+st.i*1.3)>0.75?-1:0;
+    player({x:st.x,y:st.y+bob,k:st.k},{play:pl,s,skin:st.skin,hair:st.hair,long:st.long,jacket:J,pizz:f.includes('z'),bells:f.includes('l')})});
+  if(f.includes('g')&&playing)standing(115,158,[255,170,170],[170,85,0],[170,0,85],false,S,true);
+  if(p.size==='bar'){rect(93,178,109,181,C.r0);line(93,178,109,178,C.wd);standing(98,162,[255,170,85],[85,0,0],[170,0,0],true,{beats:playing?S.beats:0},false)}
+  else conductor(S,playing)}
+
+function drawClosed(S){SEATS.forEach(st=>{if(st.k!=='harp'&&st.k!=='perc')chair(st.x,st.y)});rect(93,178,109,181,C.r0);line(93,178,109,178,C.wd);
+  DIM=0;line(100,160,100,180,C.g2);rect(97,180,103,181,C.g1);rect(99,155,101,159,C.gl);put(100,157,C.w);line(98,155,98,159,C.g1);line(102,155,102,159,C.g1)}
+
+function drawAudience(S){
+  const t=S.seg.type,occ=t==='piece'?0.95:t==='tuning'?0.85:t==='interval'?0.4:0,f=S.flags;
+  rect(0,185,199,207,C.k);
+  const surprise=t==='piece'&&f.includes('u')&&Math.floor(S.beats)%16===0;
+  const clap=t==='tuning'&&S.m-S.seg.start<1.2&&S.seg.start>OPEN;
+  for(let r=0;r<3;r++){const yb=191+r*7;rect(0,yb,199,yb+1,C.r0);line(0,yb,199,yb,C.r1)}
+  for(let r=0;r<3;r++)for(let i=0;i<26;i++){const x=1+(r%2)*4+i*8,y=186+r*7;if(noise(i,r,7)>occ)continue;
+    let dy=surprise?-2:(t==='piece'&&S.mv.mv[2]>110&&i%4===0&&Math.sin(S.beats*Math.PI)>0)?-1:0;
+    const hc=[[0,0,0],[85,0,0],[85,85,85],[170,170,170],[85,85,0]][Math.floor(noise(i,r,3)*5)];
+    rect(x+1,y+dy,x+3,y+dy,hc);rect(x,y+1+dy,x+4,y+3+dy,hc);
+    if(clap&&noise(i,r,Math.floor(S.t*6))>0.5){put(x+(i&1?0:4),y-1,C.cream)}}
+  if(S.hol==='newyear'&&t==='piece')for(let i=0;i<24;i++)put(noise(i,1)*200,113+(noise(i,2)*90+S.t*14)%90,[[255,0,0],C.gl,[85,170,255],C.w,[255,85,255]][i%5])}
+
+/* ---------- chrome (Pixel Town's vista layout) ---------- */
+function chrome(S,date){tx.clearRect(0,0,W,H);tx.textBaseline='top';tx.lineJoin='round';
+  const out=(s,x,y,col,lw,font)=>{tx.font=font;tx.lineWidth=lw*2;tx.strokeStyle='#000';tx.strokeText(s,x,y);tx.fillStyle=col;tx.fillText(s,x,y)};
+  const sm='bold 13px Verdana,"DejaVu Sans",sans-serif',big='bold 46px Verdana,"DejaVu Sans",sans-serif';
+  out(date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',',''),6,0,'#fff',1.5,sm);
+  tx.font=big;const ts=fmt(S.m),w=tx.measureText(ts).width;out(ts,(W-w)/2,14,'#fff',2,big);
+  const temp={winter:'34°',spring:'58°',summer:'81°',autumn:'55°'}[S.season];
+  out('▲'+fmt(S.sr),5,H-19,'#ffff55',1.5,sm);tx.font=sm;out(temp,(W-tx.measureText(temp).width)/2,H-19,'#fff',1.5,sm);
+  const ss='▼'+fmt(S.ss);tx.font=sm;out(ss,W-6-tx.measureText(ss).width,H-19,'#ffaa55',1.5,sm);
+  const d=tx.getImageData(0,0,W,H).data;for(let i=0;i<d.length;i+=4)if(d[i+3]>=120){buf[i]=(d[i]>>6)*85;buf[i+1]=(d[i+1]>>6)*85;buf[i+2]=(d[i+2]>>6)*85;buf[i+3]=255}
+  const bx=W-32,by=3;rect(bx+1,by+1,bx+19,by+1,C.w);rect(bx+1,by+8,bx+19,by+8,C.w);line(bx+1,by+1,bx+1,by+8,C.w);line(bx+19,by+1,bx+19,by+8,C.w);rect(bx+21,by+3,bx+22,by+6,C.w);rect(bx+2,by+2,bx+15,by+7,[85,255,85])}
+
+/* ---------- frame ---------- */
+const $=id=>document.getElementById(id);
+let last=performance.now(),lastList='',lastCap='';
+function scene(){
+  const d=state.date,m=state.minute,dd=day(d),i=segAt(dd.segs,m),seg=dd.segs[i];
+  const [sr,ss]=sun(d);const phase=Math.abs(m-sr)<30||Math.abs(m-ss)<30?'dusk':(m>sr&&m<ss)?'day':'night';
+  const S={m,sr,ss,phase,season:dd.season,hol:dd.holiday,month:d.getMonth(),seg,dd,idx:i,flags:''};
+  if(seg.type==='piece'||seg.type==='tuning'){S.p=seg.p}
+  if(seg.type==='piece'){S.mv=mvAt(seg.p,m-seg.start);S.flags=S.mv.mv[3];S.playing=true}
+  S.queue=seg.type==='closed'&&m>=CLOSE?(()=>{const n=day(addDays(d,1));return n.segs.filter(s=>s.type==='piece').map(s=>s.p)})():upcoming(dd,i,d);
+  const now=performance.now();
+  S.beats=state.animate?now/60000*(S.mv?S.mv.mv[2]:90):Math.floor(m)*1.37;
+  S.t=state.animate?now/1000:Math.floor(m)*7;
+  S.storm=S.flags.includes('x');
+  return S}
+function render(){const S=scene();
+  DIM=0;GHOST=false;rect(0,0,199,87,C.r0);
+  drawWindow(S);drawOrgan(S);drawBoard(S);
+  const closed=S.seg.type==='closed';DIM=closed?2:0;GHOST=closed;
+  drawStage(S);if(closed)drawClosed(S);else drawOrchestra(S);DIM=closed?2:0;GHOST=closed;planters(S);curtains(S);
+  DIM=closed?1:0;GHOST=false;drawAudience(S);DIM=0;
+  chrome(S,state.date);ctx.putImageData(img,0,0);
+  ui(S)}
+
+function ui(S){
+  $('tnow').textContent=fmt(S.m)+' · '+state.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  if(document.activeElement!==$('t'))$('t').value=Math.floor(S.m);
+  const iso=`${state.date.getFullYear()}-${String(state.date.getMonth()+1).padStart(2,'0')}-${String(state.date.getDate()).padStart(2,'0')}`;if(document.activeElement!==$('d')&&$('d').value!==iso)$('d').value=iso;
+  let cap;const seg=S.seg;
+  if(seg.type==='piece'){const left=Math.ceil(S.mv.a+S.mv.mv[1]-(S.m-seg.start)),lab=S.mv.mv[0].toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());cap=`${full(S.p)}, ${ROM[S.mv.k]}. ${lab}. ${left} min left in this movement.`}
+  else if(seg.type==='tuning')cap=`Tuning to the oboe's A. Next up: ${full(seg.p)}.`;
+  else if(seg.type==='interval')cap=`Interval. The orchestra is back at ${fmt(seg.end)} for Haydn's “Farewell”.`;
+  else cap=`The hall is closed and the ghost light is on. Doors open at ${fmt(OPEN)}. First up: ${full(S.queue[0])}.`;
+  if(cap!==lastCap){$('cap').textContent=cap;cv.setAttribute('aria-label','Watch face: '+fmt(S.m)+'. '+cap);lastCap=cap}
+  const key=state.date.toDateString()+S.season+S.hol+Math.floor(S.m)+state.fmt;
+  if(key!==lastList){lastList=key;list(S)}}
+
+function list(S){const dd=S.dd,m=S.m;
+  $('ph').textContent=(state.live?'Today’s program':'Program for '+state.date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}));
+  $('pl').textContent=`${SEASONS[dd.season].name} season${dd.holiday?' · '+HOL[dd.holiday].name+' special':''}. Doors open at ${fmt(OPEN)} and the last bow is at ${fmt(CLOSE)}.`;
+  $('prog').innerHTML=dd.segs.filter(s=>s.type==='piece'||s.type==='interval').map(s=>{
+    const on=m>=s.start&&m<s.end,past=m>=s.end,pct=on?((m-s.start)/(s.end-s.start)*100).toFixed(1):0;
+    const name=s.type==='interval'?'Interval':full(s.p),tag=s.lead?'Holiday special':s.closer?'Every night':s.seasonal?'Seasonal pick':'';
+    const meta=s.type==='interval'?`${Math.round(s.end-s.start)} min`:`${s.p.m.length} movements · ${s.p.dur} min`;
+    return `<div class="pr${on?' on':''}${past?' past':''}"><span class="t">${fmt(s.start)}</span><span class="n">${name}${tag?`<span class="tag">${tag}</span>`:''}</span><span class="m">${meta}</span>${on?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</div>`}).join('');
+  document.querySelectorAll('.sea').forEach(e=>e.classList.toggle('cur',e.dataset.s===dd.season))}
+
+$('seasons').innerHTML=Object.entries(SEASONS).map(([k,s])=>`<div class="sea" data-s="${k}" style="--c:${s.col}"><h3>${s.name}</h3><p>${s.why}</p><ul>${s.list.map(id=>`<li>${full(P[id])}</li>`).join('')}</ul></div>`).join('');
+$('hol').innerHTML=Object.values(HOL).map(h=>`<div><b>${h.name}</b>${h.what}</div>`).join('')+`<div><b>Every night, ${fmt(CLOSE-26,'24')}</b>Haydn’s “Farewell”. In the last movement the players leave one at a time until two violins are left.</div>`;
+
+function tick(){const now=performance.now(),dt=now-last;last=now;
+  if(state.live){const n=new Date();state.date=mid(n);state.minute=n.getHours()*60+n.getMinutes()+n.getSeconds()/60}
+  else{state.minute+=dt/60000*state.speed;while(state.minute>=1440){state.minute-=1440;state.date=addDays(state.date,1)}}
+  render()}
+let acc=0;function loop(ts){if(ts-acc>=66){acc=ts;tick()}requestAnimationFrame(loop)}
+
+const setLive=v=>{state.live=v;$('live').setAttribute('aria-pressed',String(v))};
+const leaveLive=()=>{if(state.live){setLive(false)}};
+$('live').addEventListener('click',()=>{setLive(!state.live);if(state.live){$('sp').value='1';state.speed=1}});
+$('t').addEventListener('input',e=>{leaveLive();state.minute=+e.target.value+0.01});
+$('d').addEventListener('change',e=>{const v=e.target.value;if(!v)return;leaveLive();const [y,mo,da]=v.split('-').map(Number);state.date=new Date(y,mo-1,da)});
+$('sp').addEventListener('change',e=>{state.speed=+e.target.value;if(state.speed>1)leaveLive()});
+$('se').addEventListener('change',e=>{state.season=e.target.value;save()});
+$('ho').addEventListener('change',e=>{state.holiday=e.target.value;save()});
+$('tf').addEventListener('change',e=>{state.fmt=e.target.value;save()});
+$('an').addEventListener('change',e=>{state.animate=e.target.checked;save()});
+$('jn').addEventListener('click',()=>{leaveLive();const dd=day(state.date),nx=dd.segs.find(s=>s.type==='piece'&&s.start>state.minute);
+  if(nx)state.minute=nx.start+0.02;else{state.date=addDays(state.date,1);state.minute=day(state.date).segs.find(s=>s.type==='piece').start+0.02}});
+$('jf').addEventListener('click',()=>{leaveLive();state.minute=22*60+50});
+$('jo').addEventListener('click',()=>{leaveLive();state.minute=90});
+$('se').value=state.season;$('ho').value=state.holiday;$('tf').value=state.fmt;$('an').checked=state.animate;
+
+const n0=new Date();state.date=mid(n0);state.minute=n0.getHours()*60+n0.getMinutes();
+{const dd=day(state.date),s=dd.segs[segAt(dd.segs,state.minute)];if(s.type==='closed'){setLive(false);state.minute=20*60+5}}
+tick();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

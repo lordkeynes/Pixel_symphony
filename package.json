@@ -1,0 +1,75 @@
+{
+  "name": "pixel-symphony",
+  "author": "Keynes",
+  "version": "0.1.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.0.8"
+  },
+  "pebble": {
+    "displayName": "Pixel Symphony",
+    "uuid": "037088f3-6940-40e0-bb63-959b6d9bda90",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "capabilities": [
+      "location",
+      "configurable"
+    ],
+    "messageKeys": [
+      "TEMPERATURE",
+      "CONDITIONS",
+      "WEATHER_CODE",
+      "CLOUD_COVER",
+      "SUNRISE",
+      "SUNSET",
+      "REQUEST_WEATHER",
+      "TempUnit",
+      "TimeFormat",
+      "UseGPS",
+      "ZipCode",
+      "ShowBattery",
+      "ShowSunTimes",
+      "ShowWeather",
+      "CountSeconds",
+      "Season",
+      "Holidays",
+      "AnimateOnTap"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
+        },
+        {
+          "type": "raw",
+          "name": "REPERTOIRE",
+          "file": "data/repertoire.bin"
+        }
+      ]
+    },
+    "usesPermissions": [
+      "Location",
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "api.open-meteo.com",
+            "api.zippopotam.us"
+          ]
+        }
+      }
+    ]
+  }
+}

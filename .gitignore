@@ -1,0 +1,26 @@
+
+# Pebble build output and npm installs
+build/
+node_modules/
+
+# waf's build lock — dumps the invoking shell's environment; never commit
+.lock-waf_*
+
+# Python bytecode, emulator logs, capture scratch
+__pycache__/
+*.pyc
+pebble-logs.txt
+.pebble-logs.pid
+capture.log
+logs-*.txt
+*.capture-backup*
+.capture-backup.c
+
+# Claude Code worktrees
+.claude/
+
+.DS_Store
+
+# Only the current release bundle is tracked
+*.pbw
+
