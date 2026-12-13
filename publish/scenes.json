@@ -1,0 +1,51 @@
+{
+  "platform": "emery",
+  "settle": 5,
+  "scenes": [
+    {
+      "name": "01_christmas_eve",
+      "time": "2026-12-24 20:10:30"
+    },
+    {
+      "name": "02_ode_to_joy",
+      "time": "2027-01-01 00:41:00"
+    },
+    {
+      "name": "03_countdown",
+      "time": "2026-12-13 12:55:20"
+    },
+    {
+      "name": "04_fourth_of_july",
+      "time": "2027-07-04 21:40:00",
+      "messages": {
+        "TEMPERATURE": 81
+      }
+    },
+    {
+      "name": "05_halloween",
+      "time": "2027-10-31 20:15:00",
+      "messages": {
+        "TEMPERATURE": 55
+      }
+    },
+    {
+      "name": "06_spring_morning",
+      "time": "2027-04-20 10:15:00",
+      "messages": {
+        "TEMPERATURE": 58
+      }
+    },
+    {
+      "name": "07_valentines",
+      "time": "2027-02-14 20:30:00"
+    },
+    {
+      "name": "08_farewell",
+      "time": "2026-12-13 23:44:00"
+    }
+  ],
+  "messages": {
+    "TEMPERATURE": 34,
+    "CONDITIONS": "Clear"
+  }
+}

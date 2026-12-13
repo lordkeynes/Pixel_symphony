@@ -27,6 +27,13 @@ the season decks, the holidays, the premiere dates and the font all live in its 
 Open `mockups/index.html` in a browser for the full mock-up. It has a time scrubber, a date
 picker, the day's programme hour by hour, and a picker for any piece.
 
+## Store assets
+
+`publish/LISTING.md` is the listing copy. `publish/scenes.json` lists the store shots as times,
+with fake weather. Pebble_tools makes all of it in one run (screenshots, icons and banner):
+
+    python3 ../pebble_tools/store.py .
+
 ## Checking it against the mock-up
 
 `scene.h`, `schedule.c` and `render.c` don't call the Pebble SDK, so they also build on a
