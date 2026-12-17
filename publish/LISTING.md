@@ -1,4 +1,24 @@
-# Pixel Symphony
+# Pixel Symphony — App Store listing
+
+Everything here is ready to upload. **Nothing has been published** — see
+"How to publish" at the bottom; that step needs your login and your say-so.
+
+## Facts
+
+| Field | Value |
+|---|---|
+| Name | Pixel Symphony |
+| Author | Keynes |
+| Version | 1.0.0 |
+| UUID | `037088f3-6940-40e0-bb63-959b6d9bda90` |
+| Platforms | emery (Pebble Time 2 / Core Time 2, 200×228) |
+| Type | Watchface |
+| Capabilities | location, configurable |
+| File | `build/pixel-symphony-1.0.0.pbw` |
+
+## Suggested category
+
+**Faces** — a concert hall with a symphony every hour.
 
 ## Short description
 
@@ -26,19 +46,37 @@ dresses for the holidays and puts on holiday concerts: Christmas, New Year, the 
 Halloween, Valentine's Day, St. Patrick's Day and more. Flick your wrist and the orchestra plays
 for a few seconds.
 
-## Platforms
+## Assets
 
-Emery.
+- `store/emery/` — emery captures: a symphony in progress, the interval,
+  tuning, a holiday concert and a premiere
+- `store/icon_48x48.png`, `icon_80x80.png`, `icon_144x144.png` — store icons,
+  from the drawn 25×25 mark via the shared `tools/make_icons.py`
+- `store/menu_icon_25x25.png` — the mark already embedded in the .pbw
+- `store/banner_720x320.png` — wide listing banner
 
-## Category
+## Release notes
 
-Watchface.
+> **1.0.0** — First release, emery only. 329 works, 215 premiere anniversaries,
+> holiday concerts, the Farewell at 23:00, and the flick-to-play animation.
 
-## Settings
+## Before you publish
 
-- Season: follow the calendar, or keep one season's programme all year
-- Holiday concerts on or off (premiere anniversaries play either way)
-- Live countdown: tick every second during the interval
-- Play on a flick of the wrist
-- Fahrenheit or Celsius, 12- or 24-hour time, GPS or ZIP code for the weather
-- Show or hide the battery, sunrise and sunset, and temperature
+- **No hardware run yet.** It has only run in the emulator; measure the
+  animation timings on a real watch first (a frame renders in about 15 ms in
+  the emulator).
+- `sh tests/run.sh` — both checks must stay at 0 differences.
+
+## How to publish
+
+Requires a browser sign-in, and it puts the watchface out publicly — so run it
+yourself when you're ready:
+
+```bash
+npm install
+node tools/gen_tables.js         # only if mockups/index.html changed
+pebble build                     # build/pixel-symphony-1.0.0.pbw
+sh tests/run.sh
+pebble login                     # one-time, opens a browser
+pebble publish                   # interactive: prompts for name, description, category, art
+```
